@@ -61,7 +61,7 @@
             display: none;
         }
     </style>
-    <!-- 引入腾讯云 CloudBase Web SDK v2 (稳定版) -->
+    <!-- 引入腾讯云 CloudBase Web SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@cloudbase/js-sdk@2.21.0/dist/cloudbase.full.js"></script>
 </head>
 <body>
@@ -77,10 +77,13 @@
 <script>
     // 等待 SDK 加载完成后执行
     window.onload = async function() {
-        // 1. 初始化 CloudBase
+        // 1. 初始化 CloudBase (匿名登录模式，已去掉 accessKey)
         const app = cloudbase.init({
-            env: "wuchenye-d1g3l8kkhfb3bcf27", // 你的环境 ID
-           
+            env: "wuchenye-d1g3l8kkhfb3bcf27" // 你的环境 ID
+        });
+
+        // 开启匿名登录
+        await app.auth().signInAnonymously();
 
         const db = app.database();
         const statusEl = document.getElementById('status');
@@ -110,7 +113,7 @@
                 }
             } catch (err) {
                 console.error(err);
-                errorEl.innerText = "❌ 验证出错：" + err.message + " (请检查 Key 是否填写正确)";
+                errorEl.innerText = "❌ 验证出错：" + err.message;
                 errorEl.style.display = 'block';
                 statusEl.innerText = "连接失败";
             }
