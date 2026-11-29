@@ -6,7 +6,7 @@
     <title>邀请码验证</title>
     <style>
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-family: apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
             display: flex;
             justify-content: center;
@@ -61,8 +61,8 @@
             display: none;
         }
     </style>
-    <!-- 引入腾讯云 CloudBase Web SDK -->
-    <script src="https://cdn.jsdelivr.net/npm/@cloudbase/js-sdk@2.21.0/dist/cloudbase.full.js"></script>
+    <!-- 引入腾讯云 CloudBase Web SDK v2 稳定版（已修正路径） -->
+    <script src="https://cdn.jsdelivr.net/npm/@cloudbase/js-sdk@2/dist/cloudbase.full.js"></script>
 </head>
 <body>
 
@@ -77,7 +77,7 @@
 <script>
     // 等待 SDK 加载完成后执行
     window.onload = async function() {
-        // 1. 初始化 CloudBase (匿名登录模式，已去掉 accessKey)
+        // 1. 初始化 CloudBase (匿名登录模式)
         const app = cloudbase.init({
             env: "wuchenye-d1g3l8kkhfb3bcf27" // 你的环境 ID
         });
