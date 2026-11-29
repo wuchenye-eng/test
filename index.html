@@ -7,7 +7,7 @@
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background: linear-gradient(135deg, #e0f7fa 0%, #f3e5f5 100%);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -61,8 +61,8 @@
             display: none;
         }
     </style>
-    <!-- 引入腾讯云 CloudBase Web SDK v3 -->
-    <script src="https://cdn.jsdelivr.net/npm/@cloudbase/js-sdk@latest/dist/cloudbase.full.js"></script>
+    <!-- 引入腾讯云 CloudBase Web SDK v2 (稳定版) -->
+    <script src="https://cdn.jsdelivr.net/npm/@cloudbase/js-sdk@2.21.0/dist/cloudbase.full.js"></script>
 </head>
 <body>
 
@@ -75,45 +75,46 @@
 </div>
 
 <script>
-    // 1. 初始化 CloudBase (使用 Publishable Key 鉴权，绕过匿名登录)
-    const app = cloudbase.init({
-        env: "wuchenye-d1g3l8kkhfb3bcf27", // 你的环境 ID
-        accessKey: "eyJhbGciOiJSUzI1NiIsImtpZCI6ImIxMDRkOGFlLTBjNmEtNDBmNC05OTY4LTcyM2EyYjY3ZGVlZSJ9.eyJpc3MiOiJodHRwczovL3d1Y2hlbnllLWQxZzNsOGtraGZiM2JjZjI3LmFwLXNoYW5naGFpLnRjYi1hcGkudGVuY2VudGNsb3VkYXBpLmNvbSIsInN1YiI6ImFub24iLCJhdWQiOiJ3dWNoZW55ZS1kMWczbDhra2hmYjNiY2YyNyIsImV4cCI6NDA5OTY1NzA5MiwiaWF0IjoxNzk1OTczODkyLCJub25jZSI6IkhNcmp6VFo1UTFtVXhibjQ5NTQwZkEiLCJhdF9oYXNoIjoiSE1yanpUWjVRMW1VeGJuNDk1NDBmQSIsIm5hbWUiOiJBbm9ueW1vdXMiLCJzY29wZSI6ImFub255bW91cyIsInByb2plY3RfaWQiOiJ3dWNoZW55ZS1kMWczbDhra2hmYjNiY2YyNyIsIm1ldGEiOnsicGxhdGZvcm0iOiJQdWJsaXNoYWJsZUtleSJ9LCJyb2xlIjoiYW5vbiIsImlzX2Fub255bW91cyI6dHJ1ZSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiYW5vbnltb3VzIiwicHJvdmlkZXJzIjpbImFub255bW91cyJdfSwidXNlcl9tZXRhZGF0YSI6eyJuYW1lIjoiQW5vbnltb3VzIn0sInVzZXJfdHlwZSI6IiIsImNsaWVudF90eXBlIjoiY2xpZW50X3VzZXIiLCJpc19zeXN0ZW1fYWRtaW4iOmZhbHNlfQ.UtkXxfKVAtm-YscL7NxjkwgvHpmUXSiGW-SilA-lfURfN0d_1Qqkfl-_s-lSo-AtGFVgq5bJaqYJkPHUU245iaAEhIKwJhdc05attHUZ9umXJ2oPLGPtl1DmhASXDOQCFhXRdNytRMSblvj7PqTSU1ySURuKl22dECpqgq7f4KWVyH38XSVzWfTCv16UrNdTcyQCnvicYsS-8tc9ngJ8vYPF9qUowBILfjvGVcUdl3LnSsG44o6TMTiYdv7uKstw4MmNRpcp9b_iz8NXXEbD3tc3_6z-oU8j5VVEJHb668g2G_fdw-j2WPOqE7pD6DwJwTfc_XAlbZ19iU3hXxQa9g"  // ⚠️ 请替换为你的 Publishable Key
-    });
+    // 等待 SDK 加载完成后执行
+    window.onload = async function() {
+        // 1. 初始化 CloudBase
+        const app = cloudbase.init({
+            env: "wuchenye-d1g3l8kkhfb3bcf27", // 你的环境 ID
+            accessKey: "YOUR_PUBLISHABLE_KEY"  // ⚠️ 这里必须替换成你真实的 Key！
+        });
 
-    const db = app.database();
-    const statusEl = document.getElementById('status');
-    const errorEl = document.getElementById('errorMsg');
+        const db = app.database();
+        const statusEl = document.getElementById('status');
+        const errorEl = document.getElementById('errorMsg');
 
-    // 更新状态
-    statusEl.innerText = "数据库连接就绪";
+        // 更新状态
+        statusEl.innerText = "数据库连接就绪";
 
-    // 2. 验证邀请码函数
-    async function verifyCode() {
-        const code = document.getElementById('inviteCode').value.trim();
-        errorEl.style.display = 'none';
-        statusEl.innerText = "验证中...";
+        // 2. 验证邀请码函数
+        window.verifyCode = async function() {
+            const code = document.getElementById('inviteCode').value.trim();
+            errorEl.style.display = 'none';
+            statusEl.innerText = "验证中...";
 
-        try {
-            // 查询 PostgreSQL 数据库中的 test_result 表
-            // 注意：PG 模式查询语法可能根据具体SDK版本有所不同，这里使用标准集合查询
-            const res = await db.collection('test_result').where({ invite_code: code }).get();
-            
-            if (res.data && res.data.length > 0) {
-                statusEl.innerText = "验证成功！";
-                statusEl.style.color = "#388e3c";
-                // 验证成功后的跳转逻辑
-                // window.location.href = '/success.html'; 
-            } else {
-                errorEl.innerText = "❌ 验证出错：邀请码不正确";
+            try {
+                const res = await db.collection('test_result').where({ invite_code: code }).get();
+                
+                if (res.data && res.data.length > 0) {
+                    statusEl.innerText = "验证成功！";
+                    statusEl.style.color = "#388e3c";
+                    // 验证成功后的跳转逻辑
+                    // window.location.href = '/success.html'; 
+                } else {
+                    errorEl.innerText = "❌ 验证出错：邀请码不正确";
+                    errorEl.style.display = 'block';
+                    statusEl.innerText = "等待输入";
+                }
+            } catch (err) {
+                console.error(err);
+                errorEl.innerText = "❌ 验证出错：" + err.message + " (请检查 Key 是否填写正确)";
                 errorEl.style.display = 'block';
-                statusEl.innerText = "等待输入";
+                statusEl.innerText = "连接失败";
             }
-        } catch (err) {
-            console.error(err);
-            errorEl.innerText = "❌ 验证出错：" + err.message + " (请检查 Publishable Key 是否填写、数据库表名是否为 test_result)";
-            errorEl.style.display = 'block';
-            statusEl.innerText = "连接失败";
         }
     }
 </script>
